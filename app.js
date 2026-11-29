@@ -3,6 +3,7 @@ import { createGame, move, completeActivity, nextTurn, continueGame, finishGame,
 import { icon } from "./icons.js";
 import { createSoundEffects } from "./sound-effects.js";
 import { createBackgroundMusic } from "./background-music.js";
+import casinoBgm from "./assets/casino-bgm.js";
 
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -59,8 +60,11 @@ try {
 let busy = false, animatedPosition = null, movementProgress = null, modal = null, previewSelection = {};
 let settingsDraft = null, settingsTab = "activities", editId = 1, toastTimer, lastDialogFocus, soundRequest = 0;
 const activityDialog = $("activity-dialog"), teacherDialog = $("teacher-dialog");
+const bgmAudio = $("bgm-audio");
+const bgmBytes = Uint8Array.from(atob(casinoBgm), ch => ch.charCodeAt(0));
+bgmAudio.src = URL.createObjectURL(new Blob([bgmBytes], {type:"audio/mpeg"}));
 const music = createBackgroundMusic({
-  audio:$("bgm-audio"), volume:settings.bgmVolume,
+  audio:bgmAudio, volume:settings.bgmVolume,
   onStateChange:state=>renderMusicButtons(state), onError:message=>toast(message)
 });
 
@@ -151,7 +155,7 @@ function musicButtonMarkup() {
   return '<button class="bgm-button compact" data-bgm-toggle aria-label="BGMを再生" aria-pressed="false"><span aria-hidden="true">♪</span><span>BGM 再生</span></button>';
 }
 function musicCreditsMarkup() {
-  return '<section class="bgm-credits" aria-labelledby="bgm-credits-title"><h3 id="bgm-credits-title">曲とライセンス</h3><p>"Carefree" Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">incompetech.com</a>)<br>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons: By Attribution 4.0 License</a></p><p><a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1400037" target="_blank" rel="noopener noreferrer">曲の配布ページ</a> · <a href="./licenses/Carefree-attribution.txt" target="_blank" rel="noopener noreferrer">クレジット全文</a></p><p>音源ファイルは未編集です。アプリで音量調整・くり返し再生をしています。</p></section>';
+  return '<section class="bgm-credits" aria-labelledby="bgm-credits-title"><h3 id="bgm-credits-title">曲と利用条件</h3><p><strong>カジノでエンジョイ！</strong><br>作曲：<a href="https://foc.kobat-music.com/" target="_blank" rel="noopener noreferrer">こばっと</a><br>配布：OpenTracks（旧DOVA-SYNDROME）</p><p>本アプリの音源を取り出して、アプリ外で利用・再配布することは禁止します。利用条件を守ってご利用ください。</p><p><a href="https://opentracks.com/bgm/detail/24020" target="_blank" rel="noopener noreferrer">曲の配布ページ</a> · <a href="https://opentracks.com/help/articles/license/" target="_blank" rel="noopener noreferrer">配布元の利用条件</a> · <a href="./licenses/casino-enjoy-notice.txt" target="_blank" rel="noopener noreferrer">音楽の利用について</a></p><p>曲の内容は変えず、アプリ用に軽量化しています。アプリで音量調整・くり返し再生をしています。</p></section>';
 }
 function renderMusicButtons(state=music.getState()) {
   const active=state.playing||state.pending;
@@ -274,7 +278,7 @@ function renderActivity() {
       '<div class="celebration-actions"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"バンザイした！")+'</button></div></div>';
   } else {
     activityDialog.innerHTML=top+'<div class="activity-content"><div class="activity-heading"><div class="activity-emblem" style="'+tileStyle(item.id)+'">'+icon(item.icon,62)+'</div><div><h2 id="activity-title">'+escapeHtml(item.title)+'</h2><p class="activity-intro">'+escapeHtml(item.studentText)+'</p></div></div><ol class="activity-steps">'+item.steps.map((s,i)=>'<li><span class="step-number">'+(i+1)+'</span><span>'+escapeHtml(s)+'</span></li>').join("")+'</ol>'+selectionView(item,sel)+
-      '<details class="teacher-hint"><summary>先生のヒント・準備物</summary><p>'+escapeHtml(item.teacherHint)+'</p><p class="materials">準備物：'+escapeHtml(item.materials.join("、")||"なし")+'</p><p>カードは必要なときに使います。言葉や身振りで選んだ場合も、そのまま活動を進められます。</p></details></div><div class="activity-footer"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"かつどう おわり")+'</button></div>';
+      '<details class="teacher-hint"><summary>先生のヒント・準備物</summary><p>'+escapeHtml(item.teacherHint)+'</p><p class="materials">準備物：'+escapeHtml(item.materials.join("、")||"なし")+'</p><p>カードは必要なときに使います。言葉や身振りで選んだ場合も、そのまま活動を進められます。</p></details></div><div class="activity-footer"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"できた！")+'</button></div>';
   }
   activityDialog.scrollTop=oldScroll;
   renderMusicButtons();
@@ -306,7 +310,7 @@ function confirmAction(title,message,action,buttonText) {
   if(!teacherDialog.open) teacherDialog.showModal();
 }
 function openHelp() {
-  teacherDialog.innerHTML='<div class="teacher-header"><h2 id="teacher-title">つかいかた</h2><button class="close-button" data-teacher-action="close" aria-label="閉じる">'+icon("close",18)+'</button></div><div class="teacher-content"><ol class="help-list"><li><strong>6人で、ひとつのこまを進めます。</strong><br>順番は黒板の顔カードで確認します。アプリへの名前の入力は不要です。</li><li><strong>サイコロの目は1・2・3。</strong><br>実物のサイコロを振り、出た目のボタンを押します。画面のサイコロも使えます。</li><li><strong>止まったマスの活動をします。</strong><br>代表はサイコロを振った人。友達と取り組むマスでは、声をかけたり指さしたりして相手を選びます。</li><li><strong>活動が終わったら、次の人へ。</strong><br>「かつどう おわり」を押し、ボードの「つぎの ひとへ」で進めます。</li><li><strong>ゴールでは必ず一度止まり、みんなでバンザイ！</strong><br>余った数は持ち越しません。次の人の番で次の周へ進みます。</li><li><strong>6回の活動が終わったら、先生が選びます。</strong><br>黒板の顔カードで全員が1回ずつできたか確認します。時間がなければ拍手でおしまい。時間があれば、次のゴールまで続けられます。</li></ol><div class="help-callout">右上の「大きく表示」で全画面にできます。<br>スピーカーボタンで効果音をオン・オフにできます。移動中も切り替えられます。<br>「BGM 再生」で Carefree が流れます。活動の画面でも一時停止でき、先生の設定の「BGM」で音量を調整できます。<br>マスを押すと活動の紹介を見られます。こまは移動しません。<br>「1て もどる」で、直前のサイコロを振る前に戻せます。<br>マスの設定とすごろくの途中経過は、このブラウザーに保存されます。</div></div><div class="settings-footer"><span></span><button class="primary-button" data-teacher-action="close">わかった</button></div>';
+  teacherDialog.innerHTML='<div class="teacher-header"><h2 id="teacher-title">つかいかた</h2><button class="close-button" data-teacher-action="close" aria-label="閉じる">'+icon("close",18)+'</button></div><div class="teacher-content"><ol class="help-list"><li><strong>6人で、ひとつのこまを進めます。</strong><br>順番は黒板の顔カードで確認します。アプリへの名前の入力は不要です。</li><li><strong>サイコロの目は1・2・3。</strong><br>実物のサイコロを振り、出た目のボタンを押します。画面のサイコロも使えます。</li><li><strong>止まったマスの活動をします。</strong><br>代表はサイコロを振った人。友達と取り組むマスでは、声をかけたり指さしたりして相手を選びます。</li><li><strong>活動が終わったら、次の人へ。</strong><br>「できた！」を押し、ボードの「つぎの ひとへ」で進めます。</li><li><strong>ゴールでは必ず一度止まり、みんなでバンザイ！</strong><br>余った数は持ち越しません。次の人の番で次の周へ進みます。</li><li><strong>6回の活動が終わったら、先生が選びます。</strong><br>黒板の顔カードで全員が1回ずつできたか確認します。時間がなければ拍手でおしまい。時間があれば、次のゴールまで続けられます。</li></ol><div class="help-callout">右上の「大きく表示」で全画面にできます。<br>スピーカーボタンで効果音をオン・オフにできます。移動中も切り替えられます。<br>「BGM 再生」で カジノでエンジョイ！ が流れます。活動の画面でも一時停止でき、先生の設定の「BGM」で音量を調整できます。<br>マスを押すと活動の紹介を見られます。こまは移動しません。<br>「1て もどる」で、直前のサイコロを振る前に戻せます。<br>マスの設定とすごろくの途中経過は、このブラウザーに保存されます。</div></div><div class="settings-footer"><span></span><button class="primary-button" data-teacher-action="close">わかった</button></div>';
   teacherDialog.showModal();
 }
 function openSettings() {
@@ -319,7 +323,7 @@ function renderSettings() {
     const base=ACTIVITIES[editId-1],edit=settingsDraft.edits[editId]||{};
     content='<div class="field"><label for="edit-square">編集するマス</label><select id="edit-square">'+ACTIVITIES.map(a=>'<option value="'+a.id+'" '+(a.id===editId?"selected":"")+'>'+a.id+'：'+escapeHtml(settingsDraft.edits[a.id]?.title||a.title)+'</option>').join("")+'</select></div><div class="settings-card"><div class="field"><label for="edit-title">マスの名前</label><input id="edit-title" data-edit-field="title" maxlength="50" value="'+escapeHtml(edit.title||base.title)+'"></div><div class="field"><label for="edit-student">大きく表示する活動のことば</label><textarea id="edit-student" data-edit-field="studentText" maxlength="200">'+escapeHtml(edit.studentText||base.studentText)+'</textarea></div><div class="field"><label for="edit-hint">先生のヒント</label><textarea id="edit-hint" data-edit-field="teacherHint" maxlength="1200">'+escapeHtml(edit.teacherHint||base.teacherHint)+'</textarea></div></div><p class="field-help">カードの種類と活動の手順は、今回決めた内容を使います。10番はゴールのままです。</p>';
   } else if(settingsTab==="audio") {
-    content='<div class="settings-card"><h3 class="settings-card-title">Carefree</h3><p class="teacher-intro">すごろくのあいだ、くり返し流れます。</p>'+musicButtonMarkup()+'</div><div class="field bgm-volume-field"><label for="bgm-volume">BGMの音量 <output id="bgm-volume-output" for="bgm-volume">'+Math.round(settingsDraft.bgmVolume*100)+'%</output></label><input id="bgm-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settingsDraft.bgmVolume*100)+'" aria-describedby="bgm-volume-help"><p class="field-help" id="bgm-volume-help">声や効果音が聞こえる大きさに調整してください。<br>音量は「変更を保存」で記憶します。</p></div><p class="field-help">効果音は、ボードのスピーカーボタンで別に切り替えられます。<br>「おしまい」や「はじめから」でBGMが止まります。別のタブへ移ったときも一時停止します。</p>'+musicCreditsMarkup();
+    content='<div class="settings-card"><h3 class="settings-card-title">カジノでエンジョイ！</h3><p class="teacher-intro">すごろくのあいだ、くり返し流れます。</p>'+musicButtonMarkup()+'</div><div class="field bgm-volume-field"><label for="bgm-volume">BGMの音量 <output id="bgm-volume-output" for="bgm-volume">'+Math.round(settingsDraft.bgmVolume*100)+'%</output></label><input id="bgm-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settingsDraft.bgmVolume*100)+'" aria-describedby="bgm-volume-help"><p class="field-help" id="bgm-volume-help">声や効果音が聞こえる大きさに調整してください。<br>音量は「変更を保存」で記憶します。</p></div><p class="field-help">効果音は、ボードのスピーカーボタンで別に切り替えられます。<br>「おしまい」や「はじめから」でBGMが止まります。別のタブへ移ったときも一時停止します。</p>'+musicCreditsMarkup();
   } else {
     content='<div class="field"><label for="video-url">体操の動画URL（任意）</label><input id="video-url" type="url" placeholder="https://www.youtube.com/watch?v=…" value="'+escapeHtml(settingsDraft.videoUrl)+'"><p class="field-help">設定すると、おしまいの画面に「たいそうを はじめる」ボタンが出ます。</p></div><div class="settings-card"><h3 class="settings-card-title">PowerPointから開く</h3><p class="teacher-intro">スライドの図形に、このアプリのURLをリンクとして設定できます。</p><button class="secondary-button" data-teacher-action="copy-url">アプリのURLをコピー</button></div>';
   }
