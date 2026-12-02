@@ -190,8 +190,8 @@ dialog::backdrop{background:#1f2b4c8c;backdrop-filter:blur(4px)}
 .topic-question{font-size:30px;line-height:1.35;text-align:center;font-weight:900;margin:18px 0}
 .other-answer{border:2px dashed #abbad2;background:#f4f8ff;border-radius:12px;padding:12px 15px;width:100%;font-size:21px;line-height:1.4;margin-top:12px;font-weight:800}
 .other-answer.selected{background:#e7e0ff;border:2px solid var(--green)}
-.ball-reminder{display:flex;gap:22px;align-items:center;justify-content:center;background:#fff1c9;color:#6c511f;border:2px solid #e0c27c;border-radius:18px;padding:23px 19px}
-.ball-reminder>span{display:flex}.ball-reminder strong{font-size:28px}.ball-reminder p{font-size:22px;line-height:1.5;margin:10px 0 0}
+.pass-reminder{display:flex;gap:22px;align-items:center;justify-content:center;background:#fff1c9;color:#6c511f;border:2px solid #e0c27c;border-radius:18px;padding:23px 19px}
+.pass-reminder>span{display:flex}.pass-reminder strong{font-size:28px}.pass-reminder p{font-size:22px;line-height:1.5;margin:10px 0 0}
 
 .celebration{text-align:center;padding:5px 32px 28px;position:relative;overflow:hidden}
 .celebration-img{width:145px;height:188px;object-fit:contain;mix-blend-mode:multiply;margin-top:0;animation:mascot-hello .9s ease both}
@@ -291,7 +291,7 @@ dialog::backdrop{background:#1f2b4c8c;backdrop-filter:blur(4px)}
 .selection-result{font-size:24px;padding:13px 12px;gap:12px}.selection-result small{font-size:20px}
 .activity-footer{padding:12px 15px;gap:10px}.activity-footer .primary-button{font-size:21px;min-width:0;padding:12px 16px}
 .teacher-hint{font-size:16px}.pose-progress button{font-size:18px;padding:8px 11px}.topic-question{font-size:27px}.other-answer{font-size:20px}
-.ball-reminder{gap:13px;padding:17px 13px}.ball-reminder strong{font-size:24px}.ball-reminder p{font-size:20px}
+.pass-reminder{gap:13px;padding:17px 13px}.pass-reminder strong{font-size:24px}.pass-reminder p{font-size:20px}
 .celebration{padding:5px 18px 24px}.celebration-img{width:120px;height:156px}.celebration h2{font-size:34px}.celebration p{font-size:22px}.celebration .success-note{font-size:20px}.celebration-actions{flex-direction:column}
 .teacher-header{padding:17px}.teacher-header h2{font-size:27px}.teacher-content{padding:18px}.settings-tabs button{font-size:19px;padding:11px 8px}.field input,.field textarea,.field select{font-size:19px}
 .settings-footer{padding:14px 17px;gap:10px}.settings-footer .primary-button{font-size:20px;padding:11px 15px}.settings-footer .text-button{font-size:16px}
@@ -305,7 +305,7 @@ dialog::backdrop{background:#1f2b4c8c;backdrop-filter:blur(4px)}
 .activity-heading{align-items:flex-start}.activity-heading h2{font-size:28px}.activity-emblem{width:52px;height:58px}.activity-emblem svg{width:39px;height:39px}.activity-intro{font-size:21px}
 .choice-grid.three{grid-template-columns:minmax(0,1fr)}.choice-grid.three .choice-button{flex-direction:row;min-height:83px;gap:18px;font-size:22px}.choice-grid.three .pose-card-picture{width:49px;height:57px}
 .selection-result{font-size:22px}.activity-footer{padding:10px}.activity-footer .primary-button{font-size:20px;padding-left:12px;padding-right:12px}
-.teacher-header h2{font-size:25px}.settings-tabs button{font-size:18px}.settings-footer{flex-wrap:wrap;justify-content:flex-end}.ball-reminder{flex-direction:column;text-align:center}
+.teacher-header h2{font-size:25px}.settings-tabs button{font-size:18px}.settings-footer{flex-wrap:wrap;justify-content:flex-end}.pass-reminder{flex-direction:column;text-align:center}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.toolbar,.control-panel,.game-footer,.board-caption{display:none}.game-layout{display:block}.app-shell{padding:15px}.square{break-inside:avoid;grid-column:var(--col);grid-row:var(--row)}.square.active{outline:none}.here-marker{display:none}.game-heading{margin:15px 0}.board{height:auto;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,200px);print-color-adjust:exact;-webkit-print-color-adjust:exact}}

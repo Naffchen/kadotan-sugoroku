@@ -1,6 +1,6 @@
-import { ACTIVITIES, CHOICES } from "./content.js";
+import { ACTIVITIES, CHOICES } from "./content.js?v=pass-20261202";
 import { createGame, move, completeActivity, nextTurn, continueGame, finishGame, undo } from "./game-engine.js";
-import { icon } from "./icons.js";
+import { icon } from "./icons.js?v=pass-20261202";
 import { createSoundEffects } from "./sound-effects.js";
 import { createBackgroundMusic } from "./background-music.js";
 import casinoBgm from "./assets/casino-bgm.js";
@@ -256,7 +256,7 @@ function selectionView(item,sel) {
     } else if(sel.topic==="free") html+='<div class="selection-result"><span>ともだちに きいてみよう！<br>こたえを ゆっくり まってね</span></div>';
   }
   if(item.icon==="carry") html+='<div class="selection-result"><span>えらんだ ともだちと<br>いっしょに はこぼう！</span></div>';
-  if(item.icon==="ball") html+='<div class="ball-reminder"><span>'+icon("ball",66)+'</span><div><strong>ともだちへ「どうぞ」</strong><p>ひとまわりして もどってきたら できた！</p></div></div>';
+  if(item.key==="item-pass") html+='<div class="pass-reminder"><span>'+icon("teddy",66)+'</span><div><strong>「どうぞ」「ありがとう」</strong><p>はじめの ひとに もどったら できた！</p></div></div>';
   return html;
 }
 function confetti() {
