@@ -3,6 +3,7 @@ import { createGame, move, completeActivity, nextTurn, continueGame, finishGame,
 import { icon } from "./icons.js?v=gather-20261204";
 import { createSoundEffects } from "./sound-effects.js";
 import { createBackgroundMusic } from "./background-music.js";
+import { createDiceWaiting } from "./dice-wait.js?v=dicewait-20261204";
 import casinoBgm from "./assets/casino-bgm.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +18,7 @@ const tileColors = [
   ["#c5e9ff","#226b9c"],["#ffe08a","#9a5900"],["#e0ceff","#7143b0"],
   ["#bfeebd","#237643"],["#b9edee","#146e7b"],["#e0ceff","#7143b0"],["#ffe56b","#8a5b00"]
 ];
-const defaultSettings = () => ({ edits:{}, videoUrl:"", effectsEnabled:true, bgmVolume:0.15 });
+const defaultSettings = () => ({ edits:{}, videoUrl:"", effectsEnabled:true, bgmVolume:0.15, waitingVolume:0.18 });
 function readJson(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function validWebUrl(value) { if (!value) return false; try { return new URL(value).protocol === "https:"; } catch { return false; } }
 function normalizeSettings(saved) {
@@ -36,6 +37,7 @@ function normalizeSettings(saved) {
   if (validWebUrl(saved.videoUrl)) base.videoUrl = saved.videoUrl;
   base.effectsEnabled = saved.effectsEnabled !== false;
   if (typeof saved.bgmVolume === "number" && Number.isFinite(saved.bgmVolume)) base.bgmVolume = Math.max(0,Math.min(1,saved.bgmVolume));
+  if (typeof saved.waitingVolume === "number" && Number.isFinite(saved.waitingVolume)) base.waitingVolume = Math.max(0,Math.min(1,saved.waitingVolume));
   return base;
 }
 const savedSettings = readJson(SETTINGS_KEY);
@@ -66,6 +68,13 @@ bgmAudio.src = URL.createObjectURL(new Blob([bgmBytes], {type:"audio/mpeg"}));
 const music = createBackgroundMusic({
   audio:bgmAudio, volume:settings.bgmVolume,
   onStateChange:state=>renderMusicButtons(state), onError:message=>toast(message)
+});
+const diceWaiting = createDiceWaiting({
+  dialog:$("dice-wait-dialog"), audio:$("dice-wait-audio"), backgroundMusic:music, volume:settings.waitingVolume,
+  canOpen:()=>!busy && game.phase==="ready" && !activityDialog.open && !teacherDialog.open,
+  onSelect:value=>void roll(value),
+  onVolumeChange:volume=>{ settings.waitingVolume=volume;saveSettings(); },
+  onError:message=>toast(message)
 });
 
 function activity(id) {
@@ -130,7 +139,7 @@ function render() {
     const caption=count?(total<die&&count===total?"ゴールで とまるよ":count+"マスめ"):total<die?"ゴールまで "+total+"マス！":"カドタンを みてね";
     $("dice-panel").innerHTML='<div class="move-counter" role="status"><span class="move-count-label">'+label+'</span><span class="move-count-number">'+(count?count+'<span> / '+total+'</span>':die)+'</span><span class="move-count-caption">'+caption+'</span></div>';
   } else if (game.phase==="ready") {
-    $("dice-panel").innerHTML='<p class="dice-label"><span class="dice-label-icon">'+icon("dice",34)+'</span><span>'+(busy?"サイコロを ふっているよ":"でた めを おしてね")+'</span></p><div class="dice-options">'+[1,2,3].map(n=>'<button class="die-button" data-roll="'+n+'" aria-label="'+n+'がでた、'+n+'マス進む" '+(busy?'disabled':'')+'><span class="die-pips" aria-hidden="true">'+Array(n).fill("<i></i>").join("")+'</span><span>'+n+'</span></button>').join("")+'</div><button class="random-button" id="random-roll" '+(busy?'disabled':'')+'>'+icon("dice",20)+'画面の サイコロで ふる</button>';
+    $("dice-panel").innerHTML='<button class="dice-wait-start" id="open-dice-wait" '+(busy?'disabled':'')+'>'+icon("dice",27)+'サイコロタイム</button><p class="dice-label"><span class="dice-label-icon">'+icon("dice",34)+'</span><span>'+(busy?"サイコロを ふっているよ":"でた めを おしてね")+'</span></p><div class="dice-options">'+[1,2,3].map(n=>'<button class="die-button" data-roll="'+n+'" aria-label="'+n+'がでた、'+n+'マス進む" '+(busy?'disabled':'')+'><span class="die-pips" aria-hidden="true">'+Array(n).fill("<i></i>").join("")+'</span><span>'+n+'</span></button>').join("")+'</div><button class="random-button" id="random-roll" '+(busy?'disabled':'')+'>'+icon("dice",20)+'画面の サイコロで ふる</button>';
   } else if (game.phase==="activity") {
     const die=game.turns.at(-1)?.die;
     $("dice-panel").innerHTML='<p class="roll-result"><strong>'+die+'</strong>が でたよ</p><button class="primary-button wide" id="open-activity" '+(busy?'disabled':'')+'>'+icon("play",19)+(busy?"こまを すすめているよ":"かつどうを ひらく")+'</button>';
@@ -176,7 +185,7 @@ function renderSoundButton() {
 }
 const delay = (ms) => new Promise(resolve=>setTimeout(resolve,ms));
 async function roll(value, random=false) {
-  if (busy || game.phase!=="ready" || activityDialog.open || teacherDialog.open) return;
+  if (busy || game.phase!=="ready" || activityDialog.open || teacherDialog.open || diceWaiting.isOpen()) return;
   void sounds.unlock();
   busy=true; render();
   if (random && !matchMedia("(prefers-reduced-motion: reduce)").matches) await delay(420);
@@ -298,6 +307,7 @@ function showCheckpoint() {
   openActivityDialog();
 }
 function showEnding() {
+  diceWaiting.close();
   music.pause({reset:true});
   modal={type:"ending"};activityDialog.classList.add("goal-dialog");
   const titles=[...new Set(game.turns.filter(t=>t.completed).map(t=>activity(t.to).shortTitle))];
@@ -305,13 +315,13 @@ function showEnding() {
   openActivityDialog();
 }
 function endGame() { game=finishGame(game);saveProgress();closeActivity();render();showEnding();playActionSound(()=>sounds.playGoal()); }
-function resetGame() { sounds.stop();music.pause({reset:true});game=createGame(6);selections={};saveProgress();if(activityDialog.open)closeActivity();if(teacherDialog.open)closeTeacher();render();announce("スタートにもどったよ。はじめからあそべるよ。");toast("はじめから あそべるよ"); }
+function resetGame() { diceWaiting.close();sounds.stop();music.pause({reset:true});game=createGame(6);selections={};saveProgress();if(activityDialog.open)closeActivity();if(teacherDialog.open)closeTeacher();render();announce("スタートにもどったよ。はじめからあそべるよ。");toast("はじめから あそべるよ"); }
 function confirmAction(title,message,action,buttonText) {
   teacherDialog.innerHTML='<div class="confirmation"><h2 id="teacher-title">'+escapeHtml(title)+'</h2><p>'+escapeHtml(message)+'</p><div class="confirmation-buttons"><button class="secondary-button" data-teacher-action="close">もどる</button><button class="primary-button" data-teacher-action="'+action+'">'+escapeHtml(buttonText)+'</button></div></div>';
   if(!teacherDialog.open) teacherDialog.showModal();
 }
 function openHelp() {
-  teacherDialog.innerHTML='<div class="teacher-header"><h2 id="teacher-title">つかいかた</h2><button class="close-button" data-teacher-action="close" aria-label="閉じる">'+icon("close",18)+'</button></div><div class="teacher-content"><ol class="help-list"><li><strong>6人で、ひとつのこまを進めます。</strong><br>順番は黒板の顔カードで確認します。アプリへの名前の入力は不要です。</li><li><strong>サイコロの目は1・2・3。</strong><br>実物のサイコロを振り、出た目のボタンを押します。画面のサイコロも使えます。</li><li><strong>止まったマスの活動をします。</strong><br>代表はサイコロを振った人。友達と取り組むマスでは、声をかけたり指さしたりして相手を選びます。</li><li><strong>活動が終わったら、次の人へ。</strong><br>「できた！」を押し、ボードの「つぎの ひとへ」で進めます。</li><li><strong>ゴールでは必ず一度止まり、みんなでバンザイ！</strong><br>余った数は持ち越しません。次の人の番で次の周へ進みます。</li><li><strong>6回の活動が終わったら、先生が選びます。</strong><br>黒板の顔カードで全員が1回ずつできたか確認します。時間がなければ拍手でおしまい。時間があれば、次のゴールまで続けられます。</li></ol><div class="help-callout">右上の「大きく表示」で全画面にできます。<br>スピーカーボタンで効果音をオン・オフにできます。移動中も切り替えられます。<br>「BGM 再生」で カジノでエンジョイ！ が流れます。活動の画面でも一時停止でき、先生の設定の「BGM」で音量を調整できます。<br>マスを押すと活動の紹介を見られます。こまは移動しません。<br>「1て もどる」で、直前のサイコロを振る前に戻せます。<br>マスの設定とすごろくの途中経過は、このブラウザーに保存されます。</div></div><div class="settings-footer"><span></span><button class="primary-button" data-teacher-action="close">わかった</button></div>';
+  teacherDialog.innerHTML='<div class="teacher-header"><h2 id="teacher-title">つかいかた</h2><button class="close-button" data-teacher-action="close" aria-label="閉じる">'+icon("close",18)+'</button></div><div class="teacher-content"><ol class="help-list"><li><strong>6人で、ひとつのこまを進めます。</strong><br>順番は黒板の顔カードで確認します。アプリへの名前の入力は不要です。</li><li><strong>サイコロの目は1・2・3。</strong><br>「サイコロタイム」で待ち画面と音楽を開き、実物のサイコロを振ります。出た目を押すと音楽が止まり、こまが進みます。待ち画面の音楽は停止・音量調整ができます。盤面から直接、出た目を押す方法や画面のサイコロも使えます。</li><li><strong>止まったマスの活動をします。</strong><br>代表はサイコロを振った人。友達と取り組むマスでは、声をかけたり指さしたりして相手を選びます。</li><li><strong>活動が終わったら、次の人へ。</strong><br>「できた！」を押し、ボードの「つぎの ひとへ」で進めます。</li><li><strong>ゴールでは必ず一度止まり、みんなでバンザイ！</strong><br>余った数は持ち越しません。次の人の番で次の周へ進みます。</li><li><strong>6回の活動が終わったら、先生が選びます。</strong><br>黒板の顔カードで全員が1回ずつできたか確認します。時間がなければ拍手でおしまい。時間があれば、次のゴールまで続けられます。</li></ol><div class="help-callout">右上の「大きく表示」で全画面にできます。<br>スピーカーボタンで効果音をオン・オフにできます。移動中も切り替えられます。<br>「BGM 再生」で カジノでエンジョイ！ が流れます。活動の画面でも一時停止でき、先生の設定の「BGM」で音量を調整できます。<br>マスを押すと活動の紹介を見られます。こまは移動しません。<br>「1て もどる」で、直前のサイコロを振る前に戻せます。<br>マスの設定とすごろくの途中経過は、このブラウザーに保存されます。</div></div><div class="settings-footer"><span></span><button class="primary-button" data-teacher-action="close">わかった</button></div>';
   teacherDialog.showModal();
 }
 function openSettings() {
@@ -350,6 +360,7 @@ function commitSettings() {
   settings=normalizeSettings(settingsDraft);
   sounds.setEnabled(settings.effectsEnabled);
   music.setVolume(settings.bgmVolume);
+  diceWaiting.setVolume(settings.waitingVolume);
   const ok=saveSettings();
   closeTeacher();render();
   if(ok)toast("設定を保存しました");
@@ -375,6 +386,7 @@ $("board").addEventListener("click",e=>{
 $("dice-panel").addEventListener("click",e=>{
   const button=e.target.closest("button");if(!button||button.disabled)return;
   if(button.dataset.roll)roll(Number(button.dataset.roll));
+  else if(button.id==="open-dice-wait")diceWaiting.open();
   else if(button.id==="random-roll") {
     const values=new Uint32Array(1);crypto.getRandomValues(values);
     roll(Math.floor(values[0]/4294967296*3)+1,true);
@@ -467,7 +479,7 @@ teacherDialog.addEventListener("click",async e=>{
 });
 teacherDialog.addEventListener("cancel",()=>{settingsDraft=null;music.setVolume(settings.bgmVolume);});
 document.addEventListener("keydown",e=>{
-  if(activityDialog.open||teacherDialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches("input,textarea,select"))return;
+  if(activityDialog.open||teacherDialog.open||diceWaiting.isOpen()||e.altKey||e.ctrlKey||e.metaKey||e.target.matches("input,textarea,select"))return;
   if(/^[123]$/.test(e.key)){e.preventDefault();roll(Number(e.key));}
 });
 window.addEventListener("pagehide",saveProgress);

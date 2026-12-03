@@ -7,7 +7,7 @@
   <meta name="description" content="カドタンといっしょに、みんなでひとつのこまを進める協力すごろく。10の活動を友達と楽しもう。">
   <title>カドタンと協力すごろく</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=gather-20261204">
+  <link rel="stylesheet" href="./styles.css?v=dicewait-20261204">
 </head>
 <body>
   <div class="app-shell">
@@ -53,11 +53,34 @@
   </div>
   <dialog id="activity-dialog" class="activity-dialog" aria-labelledby="activity-title"></dialog>
   <dialog id="teacher-dialog" class="teacher-dialog" aria-labelledby="teacher-title"></dialog>
+  <dialog id="dice-wait-dialog" class="dice-wait-dialog" aria-labelledby="dice-wait-title">
+    <div class="dice-wait-top"><p class="dice-wait-label">サイコロタイム</p><button class="close-button" data-dice-wait-close aria-label="ボードにもどる">×</button></div>
+    <div class="dice-wait-content">
+      <h2 id="dice-wait-title">サイコロを ふろう！</h2>
+      <p class="dice-wait-intro">ともだちの ばんは、みんなで まとう</p>
+      <div class="dice-wait-hero"><img src="./assets/kadotan.png" alt="カドタン" width="150" height="196"><p class="dice-wait-message">なにが でるかな？</p></div>
+      <section class="dice-wait-result" aria-labelledby="dice-wait-result-title">
+        <h3 id="dice-wait-result-title">でた めを おしてね</h3>
+        <div class="dice-wait-options">
+          <button class="die-button" data-dice-value="1" aria-label="1がでた、1マス進む"><span class="die-pips" aria-hidden="true"><i></i></span><span>1</span></button>
+          <button class="die-button" data-dice-value="2" aria-label="2がでた、2マス進む"><span class="die-pips" aria-hidden="true"><i></i><i></i></span><span>2</span></button>
+          <button class="die-button" data-dice-value="3" aria-label="3がでた、3マス進む"><span class="die-pips" aria-hidden="true"><i></i><i></i><i></i></span><span>3</span></button>
+        </div>
+      </section>
+      <div class="dice-wait-controls">
+        <button id="dice-wait-music-toggle" class="secondary-button" data-wait-music-toggle aria-pressed="false" aria-label="まちじかんの音楽を再生">♪ 音楽 再生</button>
+        <label class="dice-wait-volume" for="dice-wait-volume"><span>音量</span><input id="dice-wait-volume" type="range" min="0" max="100" step="1" value="18"><output id="dice-wait-volume-output" for="dice-wait-volume">18%</output></label>
+      </div>
+      <p id="dice-wait-status" role="status"></p>
+    </div>
+    <details class="dice-wait-credits"><summary>音楽について</summary><p>エンターテイナー（ゆっくり）<br>The Entertainer 木琴03-1（遅い）／音源：<a href="https://otologic.jp/free/bgm/wood_mallet-classic-ragtime01.html" target="_blank" rel="noopener noreferrer">OtoLogic</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）。作曲：Scott Joplin。冒頭約60秒を使用し、音量のフェードとアプリ用の軽量化を行っています。速さは元の音源のままです。</p></details>
+  </dialog>
   <div id="toast" class="toast" role="status"></div>
   <div class="sr-only" id="announcer" aria-live="polite"></div>
   <audio id="bgm-audio" preload="none" loop hidden></audio>
+  <audio id="dice-wait-audio" src="./assets/entertainer-slow.mp3?v=dicewait-20261204" preload="auto" loop hidden></audio>
   <noscript><p class="noscript">すごろくを使うには、ブラウザーのJavaScriptを有効にしてください。</p></noscript>
-  <script type="module" src="./app.js?v=gather-20261204"></script>
+  <script type="module" src="./app.js?v=dicewait-20261204"></script>
 </body>
 </html>
 
