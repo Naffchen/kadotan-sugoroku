@@ -1,6 +1,6 @@
-import { ACTIVITIES, CHOICES } from "./content.js?v=pass-20261202";
+import { ACTIVITIES, CHOICES } from "./content.js?v=gather-20261204";
 import { createGame, move, completeActivity, nextTurn, continueGame, finishGame, undo } from "./game-engine.js";
-import { icon } from "./icons.js?v=pass-20261202";
+import { icon } from "./icons.js?v=gather-20261204";
 import { createSoundEffects } from "./sound-effects.js";
 import { createBackgroundMusic } from "./background-music.js";
 import casinoBgm from "./assets/casino-bgm.js";
@@ -257,6 +257,7 @@ function selectionView(item,sel) {
   }
   if(item.icon==="carry") html+='<div class="selection-result"><span>えらんだ ともだちと<br>いっしょに はこぼう！</span></div>';
   if(item.key==="item-pass") html+='<div class="pass-reminder"><span>'+icon("teddy",66)+'</span><div><strong>「どうぞ」「ありがとう」</strong><p>はじめの ひとに もどったら できた！</p></div></div>';
+  if(item.key==="all-gather") html+='<section class="gather-reminder" aria-label="みんなを よぶ あいず"><span class="gather-picture">'+icon("gather",108)+'</span><div><p class="gather-call">あつまれ〜！</p><p class="gather-support">てまねきでも、せんせいと いっしょでも OK！</p><p class="gather-walk">あるいて、すこし あいだを あけて あつまろう</p></div></section>';
   return html;
 }
 function confetti() {
@@ -278,7 +279,7 @@ function renderActivity() {
       '<div class="celebration-actions"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"バンザイした！")+'</button></div></div>';
   } else {
     activityDialog.innerHTML=top+'<div class="activity-content"><div class="activity-heading"><div class="activity-emblem" style="'+tileStyle(item.id)+'">'+icon(item.icon,62)+'</div><div><h2 id="activity-title">'+escapeHtml(item.title)+'</h2><p class="activity-intro">'+escapeHtml(item.studentText)+'</p></div></div><ol class="activity-steps">'+item.steps.map((s,i)=>'<li><span class="step-number">'+(i+1)+'</span><span>'+escapeHtml(s)+'</span></li>').join("")+'</ol>'+selectionView(item,sel)+
-      '<details class="teacher-hint"><summary>先生のヒント・準備物</summary><p>'+escapeHtml(item.teacherHint)+'</p><p class="materials">準備物：'+escapeHtml(item.materials.join("、")||"なし")+'</p><p>カードは必要なときに使います。言葉や身振りで選んだ場合も、そのまま活動を進められます。</p></details></div><div class="activity-footer"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"できた！")+'</button></div>';
+      '<details class="teacher-hint"><summary>先生のヒント・準備物</summary><p>'+escapeHtml(item.teacherHint)+'</p><p class="materials">準備物：'+escapeHtml(item.materials.join("、")||"なし")+'</p>'+(item.key==="all-gather"?'':'<p>カードは必要なときに使います。言葉や身振りで選んだ場合も、そのまま活動を進められます。</p>')+'</details></div><div class="activity-footer"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"できた！")+'</button></div>';
   }
   activityDialog.scrollTop=oldScroll;
   renderMusicButtons();
@@ -472,3 +473,4 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("pagehide",saveProgress);
 render();
 if(game.rollIndex>0 && game.phase!=="ended")toast("前回の つづきから あそべるよ");
+

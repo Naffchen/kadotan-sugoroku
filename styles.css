@@ -192,6 +192,12 @@ dialog::backdrop{background:#1f2b4c8c;backdrop-filter:blur(4px)}
 .other-answer.selected{background:#e7e0ff;border:2px solid var(--green)}
 .pass-reminder{display:flex;gap:22px;align-items:center;justify-content:center;background:#fff1c9;color:#6c511f;border:2px solid #e0c27c;border-radius:18px;padding:23px 19px}
 .pass-reminder>span{display:flex}.pass-reminder strong{font-size:28px}.pass-reminder p{font-size:22px;line-height:1.5;margin:10px 0 0}
+.gather-reminder{display:flex;align-items:center;justify-content:center;gap:28px;padding:22px;background:#edf9e9;border:2px solid #9fc997;border-radius:20px;color:#265d35;text-align:center}
+.gather-picture{display:flex;flex-shrink:0}
+.gather-call{font-size:42px;font-weight:900;line-height:1.3;margin:0 0 10px}
+.gather-support{font-size:22px;font-weight:800;line-height:1.5;margin:0}
+.gather-walk{font-size:19px;line-height:1.5;margin:10px 0 0}
+@media(max-width:760px){.gather-reminder{flex-direction:column;gap:10px;padding:18px 14px}.gather-picture svg{width:80px;height:80px}.gather-call{font-size:34px}.gather-support{font-size:20px}.gather-walk{font-size:18px}}
 
 .celebration{text-align:center;padding:5px 32px 28px;position:relative;overflow:hidden}
 .celebration-img{width:145px;height:188px;object-fit:contain;mix-blend-mode:multiply;margin-top:0;animation:mascot-hello .9s ease both}
@@ -309,3 +315,4 @@ dialog::backdrop{background:#1f2b4c8c;backdrop-filter:blur(4px)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.toolbar,.control-panel,.game-footer,.board-caption{display:none}.game-layout{display:block}.app-shell{padding:15px}.square{break-inside:avoid;grid-column:var(--col);grid-row:var(--row)}.square.active{outline:none}.here-marker{display:none}.game-heading{margin:15px 0}.board{height:auto;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,200px);print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+

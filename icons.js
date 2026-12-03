@@ -8,6 +8,7 @@ const art = {
   carry:'<circle cx="12" cy="15" r="6" fill="#fff"/><circle cx="52" cy="15" r="6" fill="#fff"/><path d="M7 58V29h10v29M47 58V29h10v29M16 33l8 8M48 33l-8 8" fill="none"/><path d="M18 37q14 18 28 0l-4 15H22z" fill="#fff"/><path d="M25 29c0-8 9-8 9-2 1-6 10-4 9 3-1 5-9 9-9 9s-8-5-9-10z" fill="#e9a0b1" stroke="none"/>',
   goal:'<path d="M17 9h30v17c0 14-30 14-30 0z" fill="#fff"/><path d="M16 15H7v9c0 8 8 10 13 9M48 15h9v9c0 8-8 10-13 9M32 37v13M22 55h20M27 50h10" fill="none"/><path d="m32 13 3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z" fill="#f1c342" stroke="none"/>',
   people:'<circle cx="23" cy="20" r="8" fill="none"/><circle cx="44" cy="23" r="6" fill="none"/><path d="M8 53V43c0-16 30-16 30 0v10M40 36c11 0 16 6 16 15" fill="none"/>',
+  gather:'<circle cx="32" cy="13" r="7" fill="#fff"/><path d="M25 49V28h14v21M32 39v10M25 30l-8-7-2-10M39 30l8-7 2-10" fill="none"/><circle cx="11" cy="39" r="5.5" fill="#fff"/><circle cx="53" cy="39" r="5.5" fill="#fff"/><path d="M4 60V52c0-10 14-10 14 0v8M46 60V52c0-10 14-10 14 0v8M19 55h8m-4-4 4 4-4 4M45 55h-8m4-4-4 4 4 4" fill="none"/>',
   gear:'<path d="m25 8-2 7-7 4-7-1-5 9 5 5v8l-4 5 5 8 8-1 6 4 3 7h10l3-7 6-4 7 1 5-9-5-5v-7l5-6-5-9-8 1-6-4-2-6z" fill="none" transform="translate(3 -3) scale(.95)"/><circle cx="32" cy="32" r="10" fill="none"/>',
   info:'<circle cx="32" cy="32" r="25" fill="none"/><path d="M32 29v17" fill="none"/><circle cx="32" cy="19" r="2.5" fill="currentColor" stroke="none"/>',
   expand:'<path d="M24 9H9v15M40 9h15v15M9 40v15h15M55 40v15H40" fill="none"/>',
@@ -25,3 +26,4 @@ const art = {
 export function icon(name, size=32) {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(art[name]||art.star)+'</svg>';
 }
+
