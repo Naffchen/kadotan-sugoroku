@@ -99,7 +99,7 @@ export const ACTIVITIES = [
     id: 7,
     key: 'all-gather',
     title: 'みんなあつまれ',
-    shortTitle: 'みんなあつまれ',
+    shortTitle: 'あつまれ',
     category: 'all',
     icon: 'gather',
     studentText: 'サイコロを ふった ひとが、みんなを よぼう！',
@@ -144,6 +144,38 @@ export const ACTIVITIES = [
   },
   {
     id: 10,
+    key: 'all-transform',
+    title: 'みんなでへんしん！',
+    shortTitle: 'へんしん！',
+    category: 'all',
+    icon: 'transform',
+    studentText: 'なにに へんしん しようかな？ みんなで やってみよう！',
+    steps: [
+      'だいひょうが なりたい ものを えらぼう',
+      '「せーの、へんしん！」',
+      'みんなで からだや てを うごかそう',
+    ],
+    teacherHint: 'サイコロを振った生徒が、なりたいものを選びます。うさぎ・ぞう・とり・ねこに加え、ひこうきや木にも変身できます。代表の「せーの、へんしん！」や身振りを合図に、みんなでそれぞれの表し方を楽しみます。声を出すことや同じ形を作ることは必須にせず、手招き、指さし、教師と一緒に合図する方法も受け止めます。座ったまま、手だけでも参加できます。カード以外のものを考えても構いません。',
+    materials: [],
+  },
+  {
+    id: 11,
+    key: 'music-freeze',
+    title: '音楽がとまったらポーズ',
+    shortTitle: 'おんがくでポーズ',
+    category: 'all',
+    icon: 'music',
+    studentText: 'おんがくに あわせて うごこう。とまったら、すきな ポーズ！',
+    steps: [
+      'せんせいが「スタート」を おすよ',
+      'おんがくに あわせて うごこう',
+      'とまったら ポーズ！',
+    ],
+    teacherHint: '準備ができてから画面の「スタート」を押します。「森のくまさん」のゆっくり版が約15秒流れ、自動で止まります。「ポーズ！」の表示で3秒ほど止まり、「できた！」になったら体を楽にします。先生のタイミングで「いま ポーズ！」を押して止めることもできます。座ったまま手だけの動きでも参加できます。うまく止まれたかを競わず、友達と一緒に音や合図に気付いて動くことを大切にします。繰り返す場合は「もういちど」を押します。この活動中はすごろくのBGMが止まります。',
+    materials: ['音の出るモニター・端末'],
+  },
+  {
+    id: 12,
     key: 'goal',
     title: 'ゴール！みんなでバンザイ',
     shortTitle: 'ゴール',
@@ -160,6 +192,15 @@ export const ACTIVITIES = [
 ];
 
 export const CHOICES = {
+  transformations: [
+    { id: 'rabbit', label: 'うさぎ', emoji: '🐰', cue: 'てで みみを つくってみよう' },
+    { id: 'elephant', label: 'ぞう', emoji: '🐘', cue: 'うでを ながい はなに してみよう' },
+    { id: 'bird', label: 'とり', emoji: '🐦', cue: 'てを はねに してみよう' },
+    { id: 'cat', label: 'ねこ', emoji: '🐱', cue: 'てを まえあしに してみよう' },
+    { id: 'plane', label: 'ひこうき', emoji: '✈️', cue: 'りょうてを つばさに してみよう' },
+    { id: 'tree', label: 'おおきな き', emoji: '🌳', cue: 'てを えだに してみよう' },
+    { id: 'free', label: 'じぶんで かんがえる', emoji: '✨', cue: 'なりたい ものを じゆうに あらわそう' },
+  ],
   poses: [
     { id: 'head', label: 'あたまに タッチ', emoji: '🙆' },
     { id: 'side', label: 'てを よこに', emoji: '👐' },
@@ -214,4 +255,5 @@ export const CHOICES = {
     },
   ],
 };
+
 

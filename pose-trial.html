@@ -8,6 +8,11 @@
   <meta name="robots" content="noindex">
   <title>おんがくで ポーズ！｜カドタンと協力すごろく</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <script>
+    if (new URLSearchParams(window.location.search).get('embedded') === '1') {
+      document.documentElement.dataset.embedded = 'true';
+    }
+  </script>
   <style>
     :root{--ink:#25304d;--muted:#56637a;--purple:#4d43b9;--purple-dark:#352d8b;--line:#cbd7ed;--page:#f4faff;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;color:var(--ink);font-synthesis:none}
     *{box-sizing:border-box}body{margin:0;background:var(--page)}button,input{font:inherit}button,a,input{-webkit-tap-highlight-color:transparent}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default;opacity:.5}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #f18c27;outline-offset:4px}a{color:var(--purple-dark);text-underline-offset:4px}button:not(:disabled):active{transform:translateY(2px)}[hidden]{display:none!important}
@@ -20,6 +25,29 @@
     .footnote{text-align:center;font-size:16px;line-height:1.7;color:var(--muted);margin:15px 0}.credits{font-size:14px;line-height:1.7;color:var(--muted);max-width:850px;margin:16px auto 0;border-top:1px solid var(--line);padding-top:12px}.credits summary{cursor:pointer;text-align:center;font-size:14px;font-weight:700;min-height:30px}.credits p{margin:10px 0}.credits a{overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.noscript{padding:20px;text-align:center;background:#fff0d6;font-size:20px}
     @media(max-width:620px){.shell{padding:12px 14px 22px}.brand{font-size:15px}.topbar{gap:7px;padding-bottom:10px}.top-actions{gap:8px}.fullscreen{display:none}.board-link{font-size:14px}.page-heading{margin:14px 0}.stage{flex-direction:column;gap:4px;padding:15px 12px;min-height:360px;border-radius:23px}.mascot-wrap{flex:none;width:160px;height:155px}.mascot{width:111px;height:145px}.halo{width:145px;height:145px}.music-note{font-size:34px}.note-one{left:-3px;top:8px}.note-two{right:-1px;top:50px}.stage-copy{flex:none;width:100%}.phase-title{font-size:43px;margin:0 0 9px}.phase-description{font-size:20px;line-height:1.5;min-height:3em}.small-cue{font-size:15px;margin:7px 0 0}.controls{margin:15px 0;gap:9px}.primary{min-width:245px;min-height:60px;font-size:25px}.secondary{font-size:16px;min-height:48px}.teacher-panel{gap:13px;padding:13px}.teacher-label{flex-basis:100%;text-align:center}.speed-options{gap:8px}.speed-option{min-width:132px;padding:8px 10px}.sound-hint{font-size:15px}.duration{margin:0;font-size:15px}.footnote{font-size:15px}.stage[data-phase="pose"] .phase-title{font-size:59px}.page-heading .eyebrow{font-size:15px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+    html[data-embedded="true"] body{background:transparent}
+    html[data-embedded="true"] .shell{padding:4px 4px 14px}
+    html[data-embedded="true"] .topbar,html[data-embedded="true"] .page-heading{display:none}
+    html[data-embedded="true"] .stage{flex-direction:row;gap:16px;min-height:220px;padding:16px;border-radius:22px}
+    html[data-embedded="true"] .mascot-wrap{flex:0 0 130px;width:130px;height:168px}
+    html[data-embedded="true"] .mascot{width:120px;height:157px}
+    html[data-embedded="true"] .halo{width:130px;height:130px}
+    html[data-embedded="true"] .stage-copy{flex:1;min-width:0;width:auto}
+    html[data-embedded="true"] .phase-title{font-size:clamp(32px,6vw,50px);margin:0 0 10px}
+    html[data-embedded="true"] .phase-description{font-size:clamp(18px,3.6vw,24px);line-height:1.6}
+    html[data-embedded="true"] .small-cue{font-size:16px;margin-top:10px}
+    html[data-embedded="true"] .music-note{font-size:30px}
+    html[data-embedded="true"] .note-one{left:-6px;top:0}
+    html[data-embedded="true"] .note-two{right:-6px;top:45px}
+    html[data-embedded="true"] .controls{margin:14px 0;gap:10px}
+    html[data-embedded="true"] .primary{min-height:58px;min-width:230px;font-size:24px}
+    html[data-embedded="true"] .teacher-panel{gap:12px;padding:12px}
+    html[data-embedded="true"] .teacher-label{flex-basis:auto}
+    html[data-embedded="true"] .speed-option{min-width:120px;min-height:44px;padding:8px;font-size:17px}
+    html[data-embedded="true"] .sound-hint,html[data-embedded="true"] .duration,html[data-embedded="true"] .footnote{font-size:15px}
+    html[data-embedded="true"] .footnote{margin:12px 0}
+    html[data-embedded="true"] .credits{margin-top:10px;padding-top:8px}
+    @media(max-width:430px){html[data-embedded="true"] .stage{flex-direction:column;gap:8px}html[data-embedded="true"] .mascot-wrap{flex:none;height:145px}html[data-embedded="true"] .mascot{width:105px;height:137px}html[data-embedded="true"] .stage-copy{flex:none;width:100%}html[data-embedded="true"] .teacher-label{flex-basis:100%}html[data-embedded="true"] .primary{min-width:220px}}
   </style>
 </head>
 <body>
@@ -243,3 +271,4 @@
   </script>
 </body>
 </html>
+

@@ -1,12 +1,24 @@
 import { createBackgroundMusic } from "./background-music.js";
 
 /** A teacher-controlled pause before entering the result of the physical die. */
-export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.18, canOpen, onSelect, onVolumeChange, onError }) {
+export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.18, getDiceMax = () => 3, canOpen, onSelect, onVolumeChange, onError }) {
   const musicButton = dialog.querySelector("[data-wait-music-toggle]");
   const volumeInput = dialog.querySelector("#dice-wait-volume");
   const volumeOutput = dialog.querySelector("#dice-wait-volume-output");
   const status = dialog.querySelector("#dice-wait-status");
+  const options = dialog.querySelector(".dice-wait-options");
   let returnFocus = null;
+
+  function diceMax() { return getDiceMax() === 6 ? 6 : 3; }
+
+  function renderDiceOptions() {
+    const max = diceMax();
+    options.dataset.diceMax = String(max);
+    options.innerHTML = Array.from({ length: max }, (_, index) => {
+      const value = index + 1;
+      return '<button class="die-button" data-dice-value="' + value + '" aria-label="' + value + 'がでた、' + value + 'マス進む"><span class="die-pips" data-pips="' + value + '" aria-hidden="true">' + Array(value).fill('<i></i>').join('') + '</span><span>' + value + '</span></button>';
+    }).join('');
+  }
 
   function renderMusic(state) {
     const active = state.playing || state.pending;
@@ -38,7 +50,7 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
   }
 
   function select(value) {
-    if (!dialog.open || !Number.isInteger(value) || value < 1 || value > 3 || !canOpen()) return;
+    if (!dialog.open || !Number.isInteger(value) || value < 1 || value > diceMax() || !canOpen()) return;
     close();
     onSelect(value);
   }
@@ -49,6 +61,7 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
     backgroundMusic.pause();
     waitingMusic.pause({ reset: true });
     status.textContent = "";
+    renderDiceOptions();
     dialog.showModal();
     dialog.scrollTop = 0;
     // Keep play() in the initiating click, including on iPad.
@@ -69,7 +82,7 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
   volumeInput.addEventListener("input", () => onVolumeChange?.(setVolume(Number(volumeInput.value) / 100)));
   dialog.addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches("input,textarea,select")) return;
-    if (/^[123]$/.test(event.key)) {
+    if (/^[1-6]$/.test(event.key) && Number(event.key) <= diceMax()) {
       event.preventDefault();
       event.stopPropagation();
       select(Number(event.key));
@@ -86,3 +99,4 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
   setVolume(volume);
   return { open, close, isOpen: () => dialog.open, setVolume };
 }
+

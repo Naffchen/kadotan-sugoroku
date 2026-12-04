@@ -1,4 +1,5 @@
 const art = {
+  transform:'<circle cx="32" cy="17" r="7" fill="#fff"/><path d="M24 31h16v19H24z" fill="#fff"/><path d="M24 33 13 25M40 33l11-8M28 50v11M36 50v11" fill="none"/><path d="m10 6 2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM52 5l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#ffda67" stroke="none"/>',
   pose:'<circle cx="32" cy="15" r="8" fill="#fff"/><path d="M23 59V35M41 59V35M24 32l-12-9-4-13M40 32l12-9 4-13M24 30h16v19H24z" fill="none"/><path d="M27 59V46h10v13" fill="none"/>',
   animal:'<path d="M21 29C11 17 14 3 21 5c6 1 7 14 7 21M37 26C39 10 45 4 49 8c5 6-3 17-8 23" fill="#fff"/><path d="M49 44c0 11-7 17-17 17S15 55 15 44s7-19 17-19 17 8 17 19z" fill="#fff"/><circle cx="26" cy="40" r="2.4" fill="currentColor" stroke="none"/><circle cx="39" cy="40" r="2.4" fill="currentColor" stroke="none"/><path d="m29 47 3 3 3-3M32 50v4" fill="none"/>',
   color:'<rect x="7" y="10" width="22" height="26" rx="6" fill="#fa807b" stroke="none" transform="rotate(-12 18 23)"/><rect x="34" y="8" width="23" height="27" rx="6" fill="#63a7e4" stroke="none" transform="rotate(10 45 21)"/><rect x="17" y="30" width="28" height="28" rx="7" fill="#f4d25c" stroke="none"/><path d="M31 45V29c0-5 7-5 7 0v12l4-4 11 6c2 1 3 3 2 6l-4 11H34l-9-11c-3-4 2-8 5-4z" fill="#fff"/>',
@@ -26,4 +27,5 @@ const art = {
 export function icon(name, size=32) {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(art[name]||art.star)+'</svg>';
 }
+
 

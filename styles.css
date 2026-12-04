@@ -368,3 +368,34 @@ dialog::backdrop{background:#1f2b4c8c;backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.toolbar,.control-panel,.game-footer,.board-caption{display:none}.game-layout{display:block}.app-shell{padding:15px}.square{break-inside:avoid;grid-column:var(--col);grid-row:var(--row)}.square.active{outline:none}.here-marker{display:none}.game-heading{margin:15px 0}.board{height:auto;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,200px);print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
+
+
+/* Optional six-sided dice keep the compact ten-square board. */
+.dice-options[data-dice-max="6"],.dice-wait-options[data-dice-max="6"] { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+.die-pips[data-pips] { display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;place-items:center;width:36px;height:36px; }
+.die-pips[data-pips] i { position:static;transform:none;margin:0;width:7px;height:7px; }
+.die-pips[data-pips="1"] i { grid-area:2 / 2; }
+.die-pips[data-pips="2"] i:nth-child(1),.die-pips[data-pips="3"] i:nth-child(1),.die-pips[data-pips="4"] i:nth-child(1),.die-pips[data-pips="5"] i:nth-child(1),.die-pips[data-pips="6"] i:nth-child(1) { grid-area:1 / 1; }
+.die-pips[data-pips="2"] i:nth-child(2),.die-pips[data-pips="3"] i:nth-child(3) { grid-area:3 / 3; }
+.die-pips[data-pips="3"] i:nth-child(2),.die-pips[data-pips="5"] i:nth-child(5) { grid-area:2 / 2; }
+.die-pips[data-pips="4"] i:nth-child(2),.die-pips[data-pips="5"] i:nth-child(2),.die-pips[data-pips="6"] i:nth-child(2) { grid-area:1 / 3; }
+.die-pips[data-pips="4"] i:nth-child(3),.die-pips[data-pips="5"] i:nth-child(3) { grid-area:3 / 1; }
+.die-pips[data-pips="4"] i:nth-child(4),.die-pips[data-pips="5"] i:nth-child(4) { grid-area:3 / 3; }
+.die-pips[data-pips="6"] i:nth-child(3) { grid-area:2 / 1; }
+.die-pips[data-pips="6"] i:nth-child(4) { grid-area:2 / 3; }
+.die-pips[data-pips="6"] i:nth-child(5) { grid-area:3 / 1; }
+.die-pips[data-pips="6"] i:nth-child(6) { grid-area:3 / 3; }
+.transform-choices { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.transform-result { gap:16px; }
+.freeze-activity-dialog .activity-steps { display:none; }
+.freeze-activity-dialog .activity-content { padding-bottom:12px; }
+.freeze-pose-container { margin-top:10px;border-radius:18px;overflow:hidden;background:#f7f8ff; }
+.settings-tabs { flex-wrap:wrap; }
+@media(max-width:520px) { .transform-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.board { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.dice-options[data-dice-max="6"] { grid-template-columns:repeat(6,minmax(0,1fr));gap:7px; }
+.dice-options .die-button { min-height:74px;height:auto;padding:5px 2px; }
+.dice-options .die-pips[data-pips] { width:30px;height:30px;gap:2px; }
+.dice-wait-options .die-pips[data-pips] { width:36px;height:36px;gap:3px; }
+@media(max-width:760px) { .board { grid-template-columns:repeat(6,minmax(0,1fr)); } }
