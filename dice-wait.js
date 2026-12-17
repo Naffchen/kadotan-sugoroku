@@ -1,4 +1,4 @@
-import { createBackgroundMusic } from "./background-music.js";
+import { createBackgroundMusic } from "./background-music.js?v=bgm-20261217-1";
 
 /** A teacher-controlled pause before entering the result of the physical die. */
 export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.18, getDiceMax = () => 3, canOpen, onSelect, onVolumeChange, onError }) {
@@ -46,7 +46,7 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
 
   function close() {
     waitingMusic.pause({ reset: true });
-    if (dialog.open) dialog.close();
+    if (dialog.open) { dialog.close(); void backgroundMusic.setScene("board"); }
   }
 
   function select(value) {
@@ -58,7 +58,7 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
   function open() {
     if (dialog.open || !canOpen()) return;
     returnFocus = dialog.ownerDocument.activeElement;
-    backgroundMusic.pause();
+    void backgroundMusic.setScene("waiting");
     waitingMusic.pause({ reset: true });
     status.textContent = "";
     renderDiceOptions();
@@ -75,7 +75,7 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
     else if (button.hasAttribute("data-dice-wait-close")) close();
     else if (button.hasAttribute("data-wait-music-toggle")) {
       status.textContent = "";
-      backgroundMusic.pause();
+      void backgroundMusic.setScene("waiting");
       void waitingMusic.toggle();
     }
   });
@@ -93,6 +93,7 @@ export function createDiceWaiting({ dialog, audio, backgroundMusic, volume = 0.1
     // A queued close event must not stop a newly reopened waiting screen.
     if (dialog.open) return;
     waitingMusic.pause({ reset: true });
+    if (backgroundMusic.getState().scene === "waiting") void backgroundMusic.setScene("board");
     if (returnFocus?.isConnected && !dialog.ownerDocument.querySelector("dialog[open]")) returnFocus.focus({ preventScroll: true });
   });
   renderMusic(waitingMusic.getState());

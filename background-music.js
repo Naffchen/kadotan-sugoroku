@@ -213,6 +213,7 @@ export function createBackgroundMusic({ audio, volume = 0.15, onStateChange, onE
       else stopElement();
       return;
     }
+    if (audio.paused) return;
     playbackStarted = true;
     syncPlayback();
   });
@@ -223,13 +224,13 @@ export function createBackgroundMusic({ audio, volume = 0.15, onStateChange, onE
   });
   audio.addEventListener("pause", () => {
     // A queued old pause event must not cancel a newer play request.
-    if (wanted && audio.paused) pause();
+    if (wanted && playbackStarted && audio.paused) pause();
   });
   audio.addEventListener("ended", () => {
     if (audio.ended) pause();
   });
   audio.addEventListener("error", () => {
-    if (wanted) fail(requestId, audio.error);
+    if (wanted && audio.error) fail(requestId, audio.error);
   });
   audio.addEventListener("loadedmetadata", () => {
     if (resetWhenReady) resetPosition();
@@ -239,5 +240,5 @@ export function createBackgroundMusic({ audio, volume = 0.15, onStateChange, onE
     if (doc.hidden) pause();
   });
 
-  return { toggle, pause, setVolume, getState };
+  return { start, toggle, pause, setVolume, getState };
 }
