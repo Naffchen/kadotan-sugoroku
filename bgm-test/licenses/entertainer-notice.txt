@@ -1,0 +1,14 @@
+Waiting music: The Entertainer 木琴03-1（遅い）
+Composition: Scott Joplin
+Recording and arrangement: OtoLogic
+Source: https://otologic.jp/free/bgm/wood_mallet-classic-ragtime01.html
+Original archive: https://otologic.jp/sounds/bgm/mp3-zip/The_Entertainer-Xy03-mp3.zip
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Source terms: https://otologic.jp/free/license.html
+
+This app uses an excerpt of the first 60 seconds, with a 0.15-second fade-in
+and a 0.5-second fade-out, re-encoded as mono 64 kbps MP3 for a small download.
+The source tempo is unchanged. The waiting screen loops the excerpt until the
+teacher enters the die result or closes the screen. Audio credit and links
+are also displayed under 「音楽について」 in the waiting screen.
