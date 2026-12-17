@@ -1,6 +1,6 @@
-import { ACTIVITIES, CHOICES } from "./content.js?v=activities-20261204";
+import { ACTIVITIES, CHOICES } from "./content.js?v=activities-20261217-hifive";
 import { migrateBoardSize, createGame, move, completeActivity, nextTurn, continueGame, finishGame, undo } from "./game-engine.js?v=activities-20261204";
-import { icon } from "./icons.js?v=activities-20261204";
+import { icon } from "./icons.js?v=activities-20261217-hifive";
 import { createSoundEffects } from "./sound-effects.js";
 import { createSceneMusic } from "./scene-music.js?v=bgm-20261217-3";
 import { makeActivityTrack } from "./activity-track.js?v=bgm-20261217-3";
@@ -22,7 +22,7 @@ const tileColors = [
   ["#c5e9ff","#226b9c"],["#ffe08a","#9a5900"],["#e0ceff","#7143b0"],
   ["#bfeebd","#237643"],["#b9edee","#146e7b"],["#e0ceff","#7143b0"],["#ffc8df","#ad356b"],["#c5e9ff","#226b9c"],["#ffe56b","#8a5b00"]
 ];
-const defaultSettings = () => ({ edits:{}, videoUrl:"", effectsEnabled:true, bgmVolume:0.15, waitingVolume:0.18, diceMax:3, activityRevision:"activities-20261204", boardSize:BOARD_SIZE });
+const defaultSettings = () => ({ edits:{}, videoUrl:"", effectsEnabled:true, bgmVolume:0.15, waitingVolume:0.18, diceMax:3, activityRevision:"activities-20261217-hifive", boardSize:BOARD_SIZE });
 function readJson(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function validWebUrl(value) { if (!value) return false; try { return new URL(value).protocol === "https:"; } catch { return false; } }
 function normalizeSettings(saved) {
@@ -33,6 +33,8 @@ function normalizeSettings(saved) {
     for (const a of ACTIVITIES) {
       const oldBoard=saved.boardSize!==BOARD_SIZE;
       if(oldBoard && (a.id===10 || a.id===11)) continue;
+      // Only the replaced activity's old custom text is invalidated.
+      if(a.id===9 && saved.activityRevision!==base.activityRevision) continue;
       const entry = saved.edits[oldBoard && a.category==="goal"?10:a.id];
       if (entry && typeof entry === "object") base.edits[a.id] = {
         title:typeof entry.title === "string" ? entry.title.slice(0,50) : "",
@@ -63,7 +65,7 @@ for (const entry of Object.values(selections)) {
   }
 }
 try {
-  if (savedSettings && (Object.hasOwn(savedSettings,"players") || Object.hasOwn(savedSettings,"sound"))) localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+  if (savedSettings && (savedSettings.activityRevision!==settings.activityRevision || Object.hasOwn(savedSettings,"players") || Object.hasOwn(savedSettings,"sound"))) localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
   if (removedLegacyPartners) localStorage.setItem(SELECT_KEY,JSON.stringify(selections));
 } catch {}
 let freezePose = null;
@@ -309,7 +311,7 @@ function renderActivity() {
       '<div class="celebration-actions"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"バンザイした！")+'</button></div></div>';
   } else {
     activityDialog.innerHTML=top+'<div class="activity-content"><div class="activity-heading"><div class="activity-emblem" style="'+tileStyle(item.id)+'">'+icon(item.icon,62)+'</div><div><h2 id="activity-title">'+escapeHtml(item.title)+'</h2><p class="activity-intro">'+escapeHtml(item.studentText)+'</p></div></div><ol class="activity-steps">'+item.steps.map((s,i)=>'<li><span class="step-number">'+(i+1)+'</span><span>'+escapeHtml(s)+'</span></li>').join("")+'</ol>'+selectionView(item,sel)+
-      '<details class="teacher-hint"><summary>先生のヒント・準備物</summary><p>'+escapeHtml(item.teacherHint)+'</p><p class="materials">準備物：'+escapeHtml(item.materials.join("、")||"なし")+'</p>'+(item.key==="all-gather"?'':'<p>カードは必要なときに使います。言葉や身振りで選んだ場合も、そのまま活動を進められます。</p>')+'</details></div><div class="activity-footer"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"できた！")+'</button></div>';
+      '<details class="teacher-hint"><summary>先生のヒント・準備物</summary><p>'+escapeHtml(item.teacherHint)+'</p><p class="materials">準備物：'+escapeHtml(item.materials.join("、")||"なし")+'</p>'+(item.key==="all-gather"||item.key==="pair-high-five"?'':'<p>カードは必要なときに使います。言葉や身振りで選んだ場合も、そのまま活動を進められます。</p>')+'</details></div><div class="activity-footer"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"できた！")+'</button></div>';
   }
   if(isFreeze) freezePose=createFreezePose({container:$("freeze-pose-container")});
   activityDialog.scrollTop=oldScroll;
