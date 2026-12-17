@@ -37,11 +37,14 @@ waiting.open();await settle();verify("waiting exclusive",audio.paused&&!waitAudi
 click(dialog,"data-wait-music-toggle");await settle();verify("waiting music off, board remains suppressed",audio.paused&&waitAudio.paused);
 click(dialog,"data-dice-value",2);await settle();verify("wait selection returns board",!audio.paused&&waitAudio.paused&&selected[0]===2);
 await music.setScene("activity");verify("activity switches source, loops",audio.src==="activity"&&!audio.paused&&audio.loop&&waitAudio.paused);
+verify("activity uses 70% of board volume",Math.abs(audio.volume-0.105)<1e-9);
+music.setVolume(0.4);verify("activity slider respects ratio",Math.abs(audio.volume-0.28)<1e-9);
 const requests=audio.playRequests;await music.setScene("activity");verify("rerender doesn't restart track",audio.playRequests===requests);
 await music.setScene("board");verify("board automatically resumes",audio.src==="board"&&!audio.paused);
+verify("board volume automatically restored",Math.abs(audio.volume-0.4)<1e-9);
 await music.setScene("freeze");verify("freeze cue stays silent",audio.paused&&waitAudio.paused&&music.getState().enabled);
 await music.setScene("board");verify("freeze exit restores board",!audio.paused);
-await music.setScene("activity");await music.toggle();await music.setScene("board");verify("manual stop in activity persists",audio.paused&&!music.getState().enabled);
+await music.setScene("activity");music.setVolume(0);verify("zero stays silent",audio.volume===0);music.setVolume(0.15);await music.toggle();await music.setScene("board");verify("manual stop in activity persists",audio.paused&&!music.getState().enabled);
 waiting.open();await settle();verify("waiting audio independently controlled",!waitAudio.paused&&audio.paused);
 waiting.close();await settle();verify("no ordinary BGM after manual stop",audio.paused&&waitAudio.paused&&!music.getState().enabled);
 await music.toggle();waiting.open();await settle();doc.hidden=true;doc.dispatchEvent(new Event("visibilitychange"));doc.hidden=false;waiting.close();await settle();verify("tab switch resets manual permission",audio.paused&&waitAudio.paused&&!music.getState().enabled);
