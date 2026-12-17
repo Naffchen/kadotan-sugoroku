@@ -2,16 +2,17 @@ import { ACTIVITIES, CHOICES } from "./content.js?v=activities-20261204";
 import { migrateBoardSize, createGame, move, completeActivity, nextTurn, continueGame, finishGame, undo } from "./game-engine.js?v=activities-20261204";
 import { icon } from "./icons.js?v=activities-20261204";
 import { createSoundEffects } from "./sound-effects.js";
-import { createBackgroundMusic } from "./background-music.js";
-import { createDiceWaiting } from "./dice-wait.js?v=activities-20261204";
+import { createSceneMusic } from "./scene-music.js?v=bgm-test-20261217";
+import { makeActivityTrack } from "./activity-track.js?v=bgm-test-20261217";
+import { createDiceWaiting } from "./dice-wait.js?v=bgm-test-20261217";
 import { createFreezePose } from "./freeze-pose.js?v=activities-20261204";
 import casinoBgm from "./assets/casino-bgm.js";
 
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const SETTINGS_KEY = "kadotan-coop-settings-v1";
-const GAME_KEY = "kadotan-coop-game-v1";
-const SELECT_KEY = "kadotan-coop-selections-v1";
+const SETTINGS_KEY = "kadotan-bgm-test-settings-v1";
+const GAME_KEY = "kadotan-bgm-test-game-v1";
+const SELECT_KEY = "kadotan-bgm-test-selections-v1";
 const BOARD_SIZE = ACTIVITIES.length;
 const ROW_LENGTH = BOARD_SIZE / 2;
 const STEP_DURATION_MS = 1500;
@@ -72,8 +73,8 @@ const activityDialog = $("activity-dialog"), teacherDialog = $("teacher-dialog")
 const bgmAudio = $("bgm-audio");
 const bgmBytes = Uint8Array.from(atob(casinoBgm), ch => ch.charCodeAt(0));
 bgmAudio.src = URL.createObjectURL(new Blob([bgmBytes], {type:"audio/mpeg"}));
-const music = createBackgroundMusic({
-  audio:bgmAudio, volume:settings.bgmVolume,
+const music = createSceneMusic({
+  audio:bgmAudio, boardUrl:bgmAudio.src, activityUrl:makeActivityTrack(), volume:settings.bgmVolume,
   onStateChange:state=>renderMusicButtons(state), onError:message=>toast(message)
 });
 const diceWaiting = createDiceWaiting({
@@ -109,7 +110,7 @@ function playActionSound(effect) {
   void sounds.unlock().then(ready => { if (ready && !document.hidden) effect(); });
 }
 function stopFreezePose() { if (freezePose) { freezePose.destroy(); freezePose=null; } }
-function closeActivity() { stopFreezePose(); activityDialog.close(); modal=null; }
+function closeActivity() { stopFreezePose(); modal=null; if(activityDialog.open)activityDialog.close(); void music.setScene(game.phase==="ended"?"ending":"board"); }
 function closeTeacher() { teacherDialog.close(); settingsDraft=null; music.setVolume(settings.bgmVolume); }
 function openActivityDialog() {
   if (!activityDialog.open) { lastDialogFocus=document.activeElement; activityDialog.showModal(); }
@@ -176,8 +177,8 @@ function musicCreditsMarkup() {
   return '<section class="bgm-credits" aria-labelledby="bgm-credits-title"><h3 id="bgm-credits-title">曲と利用条件</h3><p><strong>カジノでエンジョイ！</strong><br>作曲：<a href="https://foc.kobat-music.com/" target="_blank" rel="noopener noreferrer">こばっと</a><br>配布：OpenTracks（旧DOVA-SYNDROME）</p><p>本アプリの音源を取り出して、アプリ外で利用・再配布することは禁止します。利用条件を守ってご利用ください。</p><p><a href="https://opentracks.com/bgm/detail/24020" target="_blank" rel="noopener noreferrer">曲の配布ページ</a> · <a href="https://opentracks.com/help/articles/license/" target="_blank" rel="noopener noreferrer">配布元の利用条件</a> · <a href="./licenses/casino-enjoy-notice.txt" target="_blank" rel="noopener noreferrer">音楽の利用について</a></p><p>曲の内容は変えず、アプリ用に軽量化しています。アプリで音量調整・くり返し再生をしています。</p></section>';
 }
 function renderMusicButtons(state=music.getState()) {
-  const active=state.playing||state.pending;
-  const label=state.pending?"BGM 読込中":state.playing?"BGM 停止":"BGM 再生";
+  const active=state.enabled;
+  const label=state.pending?"BGM 読込中":active?"BGM 停止":"BGM 再生";
   document.querySelectorAll("[data-bgm-toggle]").forEach(button=>{
     button.innerHTML=icon("music",22)+'<span>'+label+'</span>';
     button.setAttribute("aria-pressed",String(active));
@@ -229,7 +230,9 @@ function getSelection() {
   return selections[game.rollIndex];
 }
 function showActivity(id,preview=false) {
-  stopFreezePose();modal={type:"activity",id,preview};previewSelection={};renderActivity();openActivityDialog();
+  stopFreezePose();modal={type:"activity",id,preview};previewSelection={};
+  void music.setScene(activity(id).key==="music-freeze"?"freeze":"activity");
+  renderActivity();openActivityDialog();
 }
 function chooseButton(type,item,selected,extra="") {
   const value=String(item.id);
@@ -308,7 +311,7 @@ function renderActivity() {
     activityDialog.innerHTML=top+'<div class="activity-content"><div class="activity-heading"><div class="activity-emblem" style="'+tileStyle(item.id)+'">'+icon(item.icon,62)+'</div><div><h2 id="activity-title">'+escapeHtml(item.title)+'</h2><p class="activity-intro">'+escapeHtml(item.studentText)+'</p></div></div><ol class="activity-steps">'+item.steps.map((s,i)=>'<li><span class="step-number">'+(i+1)+'</span><span>'+escapeHtml(s)+'</span></li>').join("")+'</ol>'+selectionView(item,sel)+
       '<details class="teacher-hint"><summary>先生のヒント・準備物</summary><p>'+escapeHtml(item.teacherHint)+'</p><p class="materials">準備物：'+escapeHtml(item.materials.join("、")||"なし")+'</p>'+(item.key==="all-gather"?'':'<p>カードは必要なときに使います。言葉や身振りで選んだ場合も、そのまま活動を進められます。</p>')+'</details></div><div class="activity-footer"><button class="primary-button" data-action="'+(preview?"close-activity":"activity-complete")+'">'+(preview?"ボードに もどる":"できた！")+'</button></div>';
   }
-  if(isFreeze) freezePose=createFreezePose({container:$("freeze-pose-container"),backgroundMusic:music});
+  if(isFreeze) freezePose=createFreezePose({container:$("freeze-pose-container")});
   activityDialog.scrollTop=oldScroll;
   renderMusicButtons();
 }
@@ -322,7 +325,7 @@ function finishActivity() {
 }
 function showCheckpoint() {
   stopFreezePose();activityDialog.classList.remove("freeze-activity-dialog");
-  modal={type:"checkpoint"};activityDialog.classList.remove("goal-dialog");
+  modal={type:"checkpoint"};void music.setScene("board");activityDialog.classList.remove("goal-dialog");
   activityDialog.innerHTML='<div class="dialog-top"><span class="dialog-badge">先生が えらんでね</span><button class="close-button" data-action="close-activity" aria-label="ボードにもどる">'+icon("close",18)+'</button></div><div class="celebration"><img class="celebration-img" src="./assets/kadotan.png" alt="カドタン" width="145" height="188"><h2 id="activity-title">みんな 1かいずつ<br>できたね！</h2><p>じかんに あわせて<br>おしまいにするか、つづけるか えらぼう。</p><div class="celebration-actions"><button class="primary-button" data-action="finish-game">'+icon("hands",24)+'はくしゅして おしまい</button><button class="secondary-button" data-action="continue-game">'+(game.position===BOARD_SIZE?"もう1しゅう つづける":"ゴールまで つづける")+'</button></div></div>';
   openActivityDialog();
 }
@@ -330,19 +333,19 @@ function showEnding() {
   stopFreezePose();activityDialog.classList.remove("freeze-activity-dialog");
   diceWaiting.close();
   music.pause({reset:true});
-  modal={type:"ending"};activityDialog.classList.add("goal-dialog");
+  modal={type:"ending"};void music.setScene("ending");activityDialog.classList.add("goal-dialog");
   const titles=[...new Set(game.turns.filter(t=>t.completed).map(t=>activity(t.to).shortTitle))];
   activityDialog.innerHTML='<div class="dialog-top"><span class="dialog-badge">きょうの すごろく おしまい</span><button class="close-button" data-action="close-activity" aria-label="ボードにもどる">'+icon("close",18)+'</button></div><div class="celebration">'+confetti()+'<img class="celebration-img" src="./assets/kadotan.png" alt="カドタンもバンザイ" width="145" height="188"><h2 id="activity-title">みんなで できた！</h2><p>ともだちと いっしょに がんばったね。<br>みんなで はくしゅ！</p>'+(titles.length?'<div class="recap-chips">'+titles.map(t=>'<span>'+escapeHtml(t)+'</span>').join("")+'</div>':'')+'<div class="celebration-actions">'+(settings.videoUrl?'<a class="primary-button button-link" href="'+escapeHtml(settings.videoUrl)+'" target="_blank" rel="noopener noreferrer">'+icon("play",20)+'たいそうを はじめる</a>':'')+'<button class="secondary-button" data-action="close-activity">ボードに もどる</button><button class="secondary-button" data-action="restart">もういちど あそぶ</button></div></div>';
   openActivityDialog();
 }
 function endGame() { game=finishGame(game);saveProgress();closeActivity();render();showEnding();playActionSound(()=>sounds.playGoal()); }
-function resetGame() { diceWaiting.close();sounds.stop();music.pause({reset:true});game=createGame(6,BOARD_SIZE);selections={};saveProgress();if(activityDialog.open)closeActivity();if(teacherDialog.open)closeTeacher();render();announce("スタートにもどったよ。はじめからあそべるよ。");toast("はじめから あそべるよ"); }
+function resetGame() { music.pause({reset:true});diceWaiting.close();sounds.stop();void music.setScene("board");game=createGame(6,BOARD_SIZE);selections={};saveProgress();if(activityDialog.open)closeActivity();if(teacherDialog.open)closeTeacher();render();announce("スタートにもどったよ。はじめからあそべるよ。");toast("はじめから あそべるよ"); }
 function confirmAction(title,message,action,buttonText) {
   teacherDialog.innerHTML='<div class="confirmation"><h2 id="teacher-title">'+escapeHtml(title)+'</h2><p>'+escapeHtml(message)+'</p><div class="confirmation-buttons"><button class="secondary-button" data-teacher-action="close">もどる</button><button class="primary-button" data-teacher-action="'+action+'">'+escapeHtml(buttonText)+'</button></div></div>';
   if(!teacherDialog.open) teacherDialog.showModal();
 }
 function openHelp() {
-  teacherDialog.innerHTML='<div class="teacher-header"><h2 id="teacher-title">つかいかた</h2><button class="close-button" data-teacher-action="close" aria-label="閉じる">'+icon("close",18)+'</button></div><div class="teacher-content"><ol class="help-list"><li><strong>6人で、ひとつのこまを進めます。</strong><br>順番は黒板の顔カードで確認します。アプリへの名前の入力は不要です。</li><li><strong>サイコロの目は1〜'+settings.diceMax+'。</strong><br>「サイコロタイム」で待ち画面と音楽を開き、実物のサイコロを振ります。出た目を押すと音楽が止まり、こまが進みます。待ち画面の音楽は停止・音量調整ができます。「先生の設定」→「サイコロ」で1〜3／1〜6を選べます。盤面から直接、出た目を押す方法や画面のサイコロも使えます。</li><li><strong>止まったマスの活動をします。</strong><br>代表はサイコロを振った人。友達と取り組むマスでは、声をかけたり指さしたりして相手を選びます。</li><li><strong>活動が終わったら、次の人へ。</strong><br>「できた！」を押し、ボードの「つぎの ひとへ」で進めます。</li><li><strong>ゴールでは必ず一度止まり、みんなでバンザイ！</strong><br>余った数は持ち越しません。次の人の番で次の周へ進みます。</li><li><strong>6回の活動が終わったら、先生が選びます。</strong><br>黒板の顔カードで全員が1回ずつできたか確認します。時間がなければ拍手でおしまい。時間があれば、次のゴールまで続けられます。</li></ol><div class="help-callout">右上の「大きく表示」で全画面にできます。<br>スピーカーボタンで効果音をオン・オフにできます。移動中も切り替えられます。<br>「BGM 再生」で カジノでエンジョイ！ が流れます。活動の画面でも一時停止でき、先生の設定の「BGM」で音量を調整できます。<br>マスを押すと活動の紹介を見られます。こまは移動しません。<br>「1て もどる」で、直前のサイコロを振る前に戻せます。<br>マスの設定とすごろくの途中経過は、このブラウザーに保存されます。</div></div><div class="settings-footer"><span></span><button class="primary-button" data-teacher-action="close">わかった</button></div>';
+  teacherDialog.innerHTML='<div class="teacher-header"><h2 id="teacher-title">つかいかた</h2><button class="close-button" data-teacher-action="close" aria-label="閉じる">'+icon("close",18)+'</button></div><div class="teacher-content"><ol class="help-list"><li><strong>6人で、ひとつのこまを進めます。</strong><br>順番は黒板の顔カードで確認します。アプリへの名前の入力は不要です。</li><li><strong>サイコロの目は1〜'+settings.diceMax+'。</strong><br>「サイコロタイム」で待ち画面と音楽を開き、実物のサイコロを振ります。出た目を押すと音楽が止まり、こまが進みます。待ち画面の音楽は停止・音量調整ができます。「先生の設定」→「サイコロ」で1〜3／1〜6を選べます。盤面から直接、出た目を押す方法や画面のサイコロも使えます。</li><li><strong>止まったマスの活動をします。</strong><br>代表はサイコロを振った人。友達と取り組むマスでは、声をかけたり指さしたりして相手を選びます。</li><li><strong>活動が終わったら、次の人へ。</strong><br>「できた！」を押し、ボードの「つぎの ひとへ」で進めます。</li><li><strong>ゴールでは必ず一度止まり、みんなでバンザイ！</strong><br>余った数は持ち越しません。次の人の番で次の周へ進みます。</li><li><strong>6回の活動が終わったら、先生が選びます。</strong><br>黒板の顔カードで全員が1回ずつできたか確認します。時間がなければ拍手でおしまい。時間があれば、次のゴールまで続けられます。</li></ol><div class="help-callout">右上の「大きく表示」で全画面にできます。<br>スピーカーボタンで効果音をオン・オフにできます。移動中も切り替えられます。<br>「BGM 再生」で盤面の曲が流れ、活動では仮の活動曲に切り替わります。盤面へ戻ると自動で復帰します。待ち画面と音楽ポーズでは専用の音楽だけが流れます。BGM停止後は自動復帰しません。<br>マスを押すと活動の紹介を見られます。こまは移動しません。<br>「1て もどる」で、直前のサイコロを振る前に戻せます。<br>マスの設定とすごろくの途中経過は、このブラウザーに保存されます。</div></div><div class="settings-footer"><span></span><button class="primary-button" data-teacher-action="close">わかった</button></div>';
   teacherDialog.showModal();
 }
 function openSettings() {
@@ -357,7 +360,7 @@ function renderSettings() {
   } else if(settingsTab==="game") {
     content='<div class="settings-card"><h3 class="settings-card-title">サイコロの でる め</h3><div class="field"><label for="dice-max">何まで使う？</label><select id="dice-max"><option value="3" '+(settingsDraft.diceMax===3?'selected':'')+'>1〜3</option><option value="6" '+(settingsDraft.diceMax===6?'selected':'')+'>1〜6</option></select></div><p class="field-help">マスの数は12です。ゴールで一度止まり、次の人から次の周へ進みます。<br>「変更を保存」を押すと、次にサイコロを振るときから変わります。途中の記録はそのままです。</p></div>';
   } else if(settingsTab==="audio") {
-    content='<div class="settings-card"><h3 class="settings-card-title">カジノでエンジョイ！</h3><p class="teacher-intro">すごろくのあいだ、くり返し流れます。</p>'+musicButtonMarkup()+'</div><div class="field bgm-volume-field"><label for="bgm-volume">BGMの音量 <output id="bgm-volume-output" for="bgm-volume">'+Math.round(settingsDraft.bgmVolume*100)+'%</output></label><input id="bgm-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settingsDraft.bgmVolume*100)+'" aria-describedby="bgm-volume-help"><p class="field-help" id="bgm-volume-help">声や効果音が聞こえる大きさに調整してください。<br>音量は「変更を保存」で記憶します。</p></div><p class="field-help">効果音は、ボードのスピーカーボタンで別に切り替えられます。<br>「おしまい」や「はじめから」でBGMが止まります。別のタブへ移ったときも一時停止します。</p>'+musicCreditsMarkup();
+    content='<div class="settings-card"><h3 class="settings-card-title">カジノでエンジョイ！</h3><p class="teacher-intro">盤面はこの曲、活動画面は仮の活動曲をくり返し再生します。待ち画面・音楽ポーズでは専用の音楽が優先されます。</p>'+musicButtonMarkup()+'</div><div class="field bgm-volume-field"><label for="bgm-volume">BGMの音量 <output id="bgm-volume-output" for="bgm-volume">'+Math.round(settingsDraft.bgmVolume*100)+'%</output></label><input id="bgm-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settingsDraft.bgmVolume*100)+'" aria-describedby="bgm-volume-help"><p class="field-help" id="bgm-volume-help">声や効果音が聞こえる大きさに調整してください。<br>音量は「変更を保存」で記憶します。</p></div><p class="field-help">活動用の仮音源はテスト用のオリジナル旋律です。<br>効果音は、ボードのスピーカーボタンで別に切り替えられます。<br>「おしまい」や「はじめから」でBGMが止まります。別のタブへ移ったときも一時停止します。</p>'+musicCreditsMarkup();
   } else {
     content='<div class="field"><label for="video-url">体操の動画URL（任意）</label><input id="video-url" type="url" placeholder="https://www.youtube.com/watch?v=…" value="'+escapeHtml(settingsDraft.videoUrl)+'"><p class="field-help">設定すると、おしまいの画面に「たいそうを はじめる」ボタンが出ます。</p></div><div class="settings-card"><h3 class="settings-card-title">PowerPointから開く</h3><p class="teacher-intro">スライドの図形に、このアプリのURLをリンクとして設定できます。</p><button class="secondary-button" data-teacher-action="copy-url">アプリのURLをコピー</button></div>';
   }
@@ -441,8 +444,8 @@ activityDialog.addEventListener("click",e=>{
     case "restart":resetGame();break;
   }
 });
-activityDialog.addEventListener("cancel",()=>{stopFreezePose();modal=null;});
-activityDialog.addEventListener("close",()=>{if(activityDialog.open)return;stopFreezePose();lastDialogFocus?.focus?.({preventScroll:true});});
+activityDialog.addEventListener("cancel",e=>{e.preventDefault();closeActivity();});
+activityDialog.addEventListener("close",()=>{if(activityDialog.open)return;if(modal)closeActivity();lastDialogFocus?.focus?.({preventScroll:true});});
 $("help-button").addEventListener("click",openHelp);
 $("settings-button").addEventListener("click",openSettings);
 $("sound-button").addEventListener("click",async()=>{

@@ -223,7 +223,7 @@ export function createBackgroundMusic({ audio, volume = 0.15, onStateChange, onE
   });
   audio.addEventListener("pause", () => {
     // A queued old pause event must not cancel a newer play request.
-    if (wanted && audio.paused) pause();
+    if (wanted && playbackStarted && audio.paused) pause();
   });
   audio.addEventListener("ended", () => {
     if (audio.ended) pause();
@@ -239,5 +239,5 @@ export function createBackgroundMusic({ audio, volume = 0.15, onStateChange, onE
     if (doc.hidden) pause();
   });
 
-  return { toggle, pause, setVolume, getState };
+  return { start, toggle, pause, setVolume, getState };
 }
