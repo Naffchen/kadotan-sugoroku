@@ -2,7 +2,7 @@ import { ACTIVITIES, CHOICES } from "./content.js?v=activities-20261204";
 import { migrateBoardSize, createGame, move, completeActivity, nextTurn, continueGame, finishGame, undo } from "./game-engine.js?v=activities-20261204";
 import { icon } from "./icons.js?v=activities-20261204";
 import { createSoundEffects } from "./sound-effects.js";
-import { createSceneMusic } from "./scene-music.js?v=bgm-20261217-1";
+import { createSceneMusic } from "./scene-music.js?v=bgm-20261217-2";
 import { makeActivityTrack } from "./activity-track.js?v=bgm-20261217-1";
 import { createDiceWaiting } from "./dice-wait.js?v=bgm-20261217-1";
 import { createFreezePose } from "./freeze-pose.js?v=activities-20261204";
@@ -360,7 +360,7 @@ function renderSettings() {
   } else if(settingsTab==="game") {
     content='<div class="settings-card"><h3 class="settings-card-title">サイコロの でる め</h3><div class="field"><label for="dice-max">何まで使う？</label><select id="dice-max"><option value="3" '+(settingsDraft.diceMax===3?'selected':'')+'>1〜3</option><option value="6" '+(settingsDraft.diceMax===6?'selected':'')+'>1〜6</option></select></div><p class="field-help">マスの数は12です。ゴールで一度止まり、次の人から次の周へ進みます。<br>「変更を保存」を押すと、次にサイコロを振るときから変わります。途中の記録はそのままです。</p></div>';
   } else if(settingsTab==="audio") {
-    content='<div class="settings-card"><h3 class="settings-card-title">カジノでエンジョイ！</h3><p class="teacher-intro">盤面はこの曲、活動画面は仮の活動曲をくり返し再生します。活動から戻ると盤面の曲を最初から再生します。待ち画面・音楽ポーズでは専用の音楽が優先されます。</p>'+musicButtonMarkup()+'</div><div class="field bgm-volume-field"><label for="bgm-volume">BGMの音量 <output id="bgm-volume-output" for="bgm-volume">'+Math.round(settingsDraft.bgmVolume*100)+'%</output></label><input id="bgm-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settingsDraft.bgmVolume*100)+'" aria-describedby="bgm-volume-help"><p class="field-help" id="bgm-volume-help">声や効果音が聞こえる大きさに調整してください。<br>音量は「変更を保存」で記憶します。</p></div><p class="field-help">活動用の仮音源はテスト用のオリジナル旋律です。<br>効果音は、ボードのスピーカーボタンで別に切り替えられます。<br>「おしまい」や「はじめから」でBGMが止まります。別のタブへ移ったときも一時停止します。</p>'+musicCreditsMarkup();
+    content='<div class="settings-card"><h3 class="settings-card-title">カジノでエンジョイ！</h3><p class="teacher-intro">盤面はこの曲、活動画面は仮の活動曲をくり返し再生します。活動から戻ると盤面の曲を最初から再生します。待ち画面・音楽ポーズでは専用の音楽が優先されます。</p>'+musicButtonMarkup()+'</div><div class="field bgm-volume-field"><label for="bgm-volume">BGMの音量 <output id="bgm-volume-output" for="bgm-volume">'+Math.round(settingsDraft.bgmVolume*100)+'%</output></label><input id="bgm-volume" type="range" min="0" max="100" step="5" value="'+Math.round(settingsDraft.bgmVolume*100)+'" aria-describedby="bgm-volume-help"><p class="field-help" id="bgm-volume-help">声や効果音が聞こえる大きさに調整してください。<br>活動中は設定したBGM音量の70%で流れます。<br>音量は「変更を保存」で記憶します。</p></div><p class="field-help">活動用の仮音源はテスト用のオリジナル旋律です。<br>効果音は、ボードのスピーカーボタンで別に切り替えられます。<br>「おしまい」や「はじめから」でBGMが止まります。別のタブへ移ったときも一時停止します。</p>'+musicCreditsMarkup();
   } else {
     content='<div class="field"><label for="video-url">体操の動画URL（任意）</label><input id="video-url" type="url" placeholder="https://www.youtube.com/watch?v=…" value="'+escapeHtml(settingsDraft.videoUrl)+'"><p class="field-help">設定すると、おしまいの画面に「たいそうを はじめる」ボタンが出ます。</p></div><div class="settings-card"><h3 class="settings-card-title">PowerPointから開く</h3><p class="teacher-intro">スライドの図形に、このアプリのURLをリンクとして設定できます。</p><button class="secondary-button" data-teacher-action="copy-url">アプリのURLをコピー</button></div>';
   }
