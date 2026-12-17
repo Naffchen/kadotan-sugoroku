@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {createSceneMusic} from "../scene-music.js";
 import {createDiceWaiting} from "../dice-wait.js";
 import {makeActivityTrack} from "../activity-track.js";
@@ -53,4 +54,18 @@ await music.toggle();music.pause({reset:true});await music.setScene("activity");
 await music.setScene("board");
 audio.play=()=>{audio.paused=true;return Promise.reject(Object.assign(new Error("autoplay blocked"),{name:"NotAllowedError"}))};
 await music.toggle();verify("autoplay rejection is recoverable and not falsely playing",!music.getState().enabled&&!music.getState().playing&&errors.length===1);
-const url=makeActivityTrack();const wav=await (await fetch(url)).arrayBuffer();verify("placeholder is valid WAV",new TextDecoder().decode(wav.slice(0,4))==="RIFF"&&wav.byteLength>100000);URL.revokeObjectURL(url);
+const url=makeActivityTrack();const mp3=await readFile(new URL(url));
+verify("activity track points to bundled MP3",new URL(url).pathname.endsWith("/assets/activity-bgm.mp3")&&mp3.subarray(0,3).toString()==="ID3"&&mp3.length>100000);
+let created=0,level=0;
+class FakeContext extends EventTarget{
+  state="running";currentTime=0;destination={};
+  createGain(){return {gain:{value:1,setValueAtTime(n){level=n;}},connect(){}};}
+  createMediaElementSource(){created++;return {connect(){}};}
+}
+const gainDoc=new FakeDocument();gainDoc.defaultView.webkitAudioContext=FakeContext;
+const gainAudio=new FakeAudio(gainDoc);gainAudio.src="board";
+const gainMusic=createSceneMusic({audio:gainAudio,boardUrl:"board",activityUrl:url,volume:0.15});
+await gainMusic.toggle();verify("WebKit gain path uses board volume",Math.abs(level-0.15)<1e-9&&gainAudio.volume===1);
+await gainMusic.setScene("activity");verify("WebKit gain reduces activity volume",Math.abs(level-0.105)<1e-9&&gainAudio.src===url&&created===1);
+gainMusic.setVolume(0.5);verify("WebKit gain applies slider proportion",Math.abs(level-0.35)<1e-9);
+await gainMusic.setScene("board");verify("WebKit gain restores board volume",Math.abs(level-0.5)<1e-9&&created===1);
